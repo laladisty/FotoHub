@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FotoHub - Marketplace Fotografer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div id="toast-alert" class="toast">Fitur hanya tersedia untuk akun fotografer! Silakan daftar terlebih dahulu.</div>
+
+    <div class="web-container">
+        
+        <section id="foto-4" class="screen active">
+            <div class="auth-wrapper">
+                <div class="auth-brand">
+                    <i class="fas fa-camera"></i>
+                    <h2>FotoHub</h2>
+                    <p>Platform marketplace nomor satu untuk menghubungkan fotografer berbakat dengan klien yang tepat.</p>
+                </div>
+                <div class="auth-form-box">
+                    <h2>Selamat Datang Kembali!</h2>
+                    <p class="sub-text">Masuk untuk melanjutkan ke akunmu</p>
+                    
+                    <form onsubmit="event.preventDefault();">
+                        <label class="f-label">Email atau Username</label>
+                        <div class="input-box">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="login-username" placeholder="Masukkan Email (@gmail.com)" oninput="validateLoginForm()">
+                        </div>
+                        <label class="f-label">Password</label>
+                        <div class="input-box">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="login-password" placeholder="Masukkan Password" oninput="validateLoginForm()">
+                            <i class="fas fa-eye" id="toggle-password" onclick="togglePasswordVisibility()" style="cursor: pointer;"></i>
+                        </div>
+                        <a href="#" class="forgot-link">Lupa Password?</a>
+                        
+                        <button type="button" id="btn-login" class="btn btn-dark" onclick="loginAction()" disabled style="opacity: 0.5; cursor: not-allowed;">Masuk</button>
+                        <p class="center-text">Belum punya akun? <a href="#">Daftar Disini</a></p>
+                        
+                        <div class="or-separator"><span>Atau</span></div>
+                        
+                        <h3>Daftar Sebagai Fotografer!</h3>
+                        <button type="button" class="btn btn-outline" onclick="navigateTo('foto-5')">
+                            <i class="fas fa-id-card"></i> Daftar Sekarang
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="foto-1" class="screen">
+            <header class="main-header">
+                <div class="header-logo"><i class="fas fa-camera"></i> FotoHub</div>
+            </header>
+            
+            <main class="hero-section">
+                <div class="hero-text">
+                    <h1>Temukan Fotografer Terbaik Untuk Momen Spesialmu</h1>
+                    <p>FotoHub menghubungkan kamu dengan fotografer professional untuk berbagai kebutuhan dokumentasi, acara, wisuda, hingga produk.</p>
+                    
+                    <div class="hero-actions-vertical">
+                        <button class="btn btn-dark" onclick="navigateTo('foto-2')">
+                            <i class="fas fa-search"></i> Saya Mencari Fotografer
+                        </button>
+                        <button class="btn btn-outline" onclick="checkDashboardAccess()">
+                            <i class="fas fa-camera-retro"></i> Saya Menawarkan Jasa
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=800" alt="Hero Image">
+                </div>
+            </main>
+
+            <section class="info-section">
+                <div class="features-grid">
+                    <div class="f-item"><i class="fas fa-user-check"></i><h4>Fotografer Terverifikasi</h4><p>Semua mitra melalui seleksi ketat.</p></div>
+                    <div class="f-item"><i class="fas fa-images"></i><h4>Portofolio Berkualitas</h4><p>Lihat hasil karya asli fotografer.</p></div>
+                    <div class="f-item"><i class="fas fa-comments"></i><h4>Komunikasi Mudah</h4><p>Fitur chat langsung terintegrasi.</p></div>
+                    <div class="f-item"><i class="fas fa-handshake"></i><h4>Aman & Terpercaya</h4><p>Sistem transaksi yang transparan.</p></div>
+                </div>
+            </section>
+        </section>
+
+        <section id="foto-2" class="screen">
+            <header class="main-header">
+                <div class="header-logo" onclick="navigateTo('foto-1')" style="cursor:pointer;"><i class="fas fa-camera"></i> FotoHub</div>
+                <button class="btn-back-text" onclick="navigateTo('foto-1')"><i class="fas fa-arrow-left"></i> Kembali ke Beranda</button>
+            </header>
+            
+            <div class="search-wrap-layout">
+                <div class="search-sidebar">
+                    <h2>Cari Fotografer</h2>
+                    <p>Gunakan filter atau kata kunci untuk mempersempit pencarian.</p>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Cari keahlian, nama, atau gaya...">
+                    </div>
+                </div>
+                
+                <div class="search-results" id="container-daftar-fotografer">
+                    <p style="color: white; text-align: center;">Memuat daftar mitra fotografer...</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="foto-3" class="screen">
+            <header class="main-header">
+                <button class="btn-back-text" onclick="navigateTo('foto-2')"><i class="fas fa-chevron-left"></i> Kembali ke Daftar</button>
+            </header>
+            
+            <div class="profile-desktop-layout">
+                <div class="profile-left-panel">
+                    <div class="profile-card-sticky">
+                        <img id="detail-avatar" src="" class="profile-avatar-large" alt="Avatar">
+                        <h2 id="detail-nama">Memuat...</h2>
+                        <div class="meta-info">
+                            <span><i class="fas fa-map-marker-alt"></i> <span id="detail-domisili">Lokal</span></span> • <span>⭐ 5.0 Rating</span>
+                        </div>
+                        <div class="tags" id="detail-tags"></div>
+                        <p class="bio">Fotografer terverifikasi resmi di platform FotoHub siap melayani kebutuhan dokumentasi terbaik Anda.</p>
+                        <div class="action-buttons">
+                            <button class="btn-hubungi" id="btn-wa-link"><i class="fab fa-whatsapp"></i> Hubungi via WA</button>
+                            <button class="btn-simpan"><i class="far fa-bookmark"></i> Simpan Mitra</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-right-panel">
+                    <h3>Informasi Kompetensi Resmi</h3>
+                    <div class="skills-box">
+                        <div id="prof-kategori"><strong>Kategori Jasa:</strong> -</div>
+                        <div id="prof-gear"><strong>Gear / Peralatan:</strong> -</div>
+                        <div id="prof-apps"><strong>Software Workflow:</strong> -</div>
+                    </div>
+                    
+                    <h3 style="margin-top:30px;">Koleksi Portofolio Asli</h3>
+                    <div class="portfolio-grid" id="detail-portfolio-gallery"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="foto-5" class="screen">
+            <div class="form-container-center">
+                <div class="form-header-actions">
+                    <button class="btn-back-form" onclick="navigateTo('foto-1')">
+                        <i class="fas fa-arrow-left"></i> Batal & Kembali
+                    </button>
+                </div>
+
+                <h2>Lengkapi Profil Fotografer</h2>
+                <p class="sub-text">Isi data kompetensi asli Anda untuk mulai menawarkan jasa di platform FotoHub</p>
+                
+                <form onsubmit="event.preventDefault();" class="grid-form-layout">
+                    <div class="form-group-full"><h3>Informasi Pribadi</h3></div>
+                    <input type="text" id="reg-nama" class="input-control" placeholder="Masukan nama lengkap" required>
+                    <input type="text" id="reg-domisili" class="input-control" placeholder="Domisili (Kota)" required>
+                    <input type="text" id="reg-umur" class="input-control" placeholder="Umur" required>
+                    
+                    <div class="form-group-full"><h3>Media Sosial & Kontak</h3></div>
+                    <input type="text" id="reg-instagram" class="input-control" placeholder="Username Instagram">
+                    <input type="text" id="reg-whatsapp" class="input-control" placeholder="Nomor WhatsApp (Contoh: 6281234xxx)" required>
+                    
+                    <div class="form-group-full"><h3>Keahlian Fotografi</h3></div>
+                    <div class="grid-checkboxes">
+                        <label class="chk-lbl"><input type="checkbox" value="Potrait" class="skill-checkbox"> Potrait</label>
+                        <label class="chk-lbl"><input type="checkbox" value="Wedding" class="skill-checkbox"> Wedding</label>
+                        <label class="chk-lbl"><input type="checkbox" value="Landscape" class="skill-checkbox"> Landscape</label>
+                        <label class="chk-lbl"><input type="checkbox" id="chk-lainnya" onchange="toggleInputLainnya()"> Lainnya</label>
+                    </div>
+                    
+                    <div class="form-group-full" id="box-input-lainnya" style="display: none; margin-top: 5px;">
+                        <label class="f-label" style="color: #2c545d;">Sebutkan Keahlian Lainnya (Pisahkan dengan koma)</label>
+                        <input type="text" id="input-skill-lainnya" class="input-control" placeholder="Contoh: Food, Macro, Street">
+                    </div>
+
+                    <div class="form-group-full" style="margin-top: 15px;"><h3>Spesifikasi Kerja & Upload File</h3></div>
+                    <div class="form-group-full">
+                        <label class="f-label">Kamera & Peralatan Jasa (Gear) *</label>
+                        <input type="text" id="reg-gear" class="input-control" placeholder="Contoh: Sony A7 IV, Lensa 50mm f/1.4" required>
+                    </div>
+                    <div class="form-group-full">
+                        <label class="f-label">Aplikasi Editor / Software Workflow *</label>
+                        <input type="text" id="reg-apps" class="input-control" placeholder="Contoh: Adobe Lightroom, Photoshop" required>
+                    </div>
+
+                    <div class="form-group-full">
+                        <label class="f-label" style="color: #1150ab; font-weight: bold;"><i class="fas fa-image"></i> Pilih Foto Portofolio Terbaikmu (Rekomendasi < 1MB) *</label>
+                        <input type="file" id="reg-file-foto" class="input-control" accept="image/*" required style="padding: 10px;">
+                    </div>
+                    
+                    <div class="form-group-full" style="margin-top:25px;">
+                        <button type="button" id="btn-submit-register" class="btn btn-dark" onclick="submitFotograferRegister()">
+                            <i class="fas fa-cloud-upload-alt"></i> Simpan Profil & Karya Ke Cloud
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="foto-6" class="screen">
+            <div class="dashboard-pc-wrapper">
+                <aside class="dash-sidebar">
+                    <div class="dash-brand" onclick="navigateTo('foto-1')"><i class="fas fa-camera"></i> FotoHub Dash</div>
+                    <div class="dash-menu-items">
+                        <div class="dash-menu-link"><i class="fas fa-th-large"></i> Ringkasan Utama</div>
+                        <div class="dash-menu-link active"><i class="fas fa-images"></i> Manajemen Portofolio</div>
+                    </div>
+                    <button class="btn-logout-dash" onclick="navigateTo('foto-1')"><i class="fas fa-sign-out-alt"></i> Keluar Ke Web</button>
+                </aside>
+                
+                <main class="dash-content-area">
+                    <nav class="dash-top-bar">
+                        <span class="panel-title">Pengaturan Galeri Portofolio</span>
+                        <div class="dash-user-profile-top">
+                            <span id="dash-user-name">Nama Toko</span>
+                        </div>
+                    </nav>
+                    
+                    <div class="dash-body-inside">
+                        <div class="section-header">
+                            <div>
+                                <h4>Status Cloud Database Anda</h4>
+                                <p style="font-size:12px; color:#666;">Data Anda telah tersimpan secara aman dan aktif di Firebase Realtime Database.</p>
+                            </div>
+                        </div>
+                        <div class="portfolio-grid-dashboard">
+                            <div class="upload-placeholder-card" onclick="navigateTo('foto-2')" style="border-color: #27ae60; color: #27ae60; cursor: pointer;">
+                                <i class="fas fa-check-circle" style="font-size: 40px;"></i>
+                                <span>Profil Anda Sudah Aktif di Publik!</span>
+                                <small>Klik untuk melihat daftar pencarian</small>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
